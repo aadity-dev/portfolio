@@ -1,4 +1,3 @@
-<img width="1156" height="591" alt="Screenshot 2026-05-19 at 5 14 02 PM" src="https://github.com/user-attachments/assets/3d824505-e4f0-4980-9088-b9caed5ccc58" /># Portfolio Website Deployment on AWS S3
 
 ## Objective
 The objective of this project is to deploy a live static website using AWS S3 static website hosting.
