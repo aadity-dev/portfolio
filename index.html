@@ -584,7 +584,7 @@
 
         .ab-ns {
             display: grid;
-            grid-template-columns: 200px 1fr;
+            grid-template-columns: 200px minmax(0, 1fr);
             border-top: 1px solid var(--bdr);
         }
 
@@ -618,6 +618,7 @@
 
         .ab-cc {
             padding: 48px;
+            min-width: 0;
         }
 
         /* bio */
@@ -933,17 +934,36 @@
             width: 360px;
             flex-shrink: 0;
             border: 1px solid var(--bdr);
-            border-radius: 4px;
+            border-radius: 8px;
             overflow: hidden;
-            background: var(--bg);
-            transition: border-color .3s, transform .4s cubic-bezier(.76, 0, .24, 1);
+            background: linear-gradient(135deg, rgba(20, 20, 18, 0.6) 0%, rgba(13, 13, 11, 0.95) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: border-color .3s, transform .4s cubic-bezier(.76, 0, .24, 1), box-shadow .4s ease;
             cursor: pointer;
             position: relative;
         }
 
+        /* spotlight mouse tracker */
+        .phc::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(350px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(214, 242, 62, 0.08), transparent 80%);
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        .phc:hover::before {
+            opacity: 1;
+        }
+
         .phc:hover {
-            border-color: rgba(214, 242, 62, .3);
-            transform: translateY(-6px);
+            border-color: rgba(214, 242, 62, .38);
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(214, 242, 62, 0.08);
         }
 
         /* number badge */
@@ -965,7 +985,7 @@
             color: var(--dim);
         }
 
-        /* preview canvas */
+        /* preview canvas container */
         .phc-prev {
             width: 100%;
             height: 250px;
@@ -975,10 +995,73 @@
             border-bottom: 1px solid var(--bdr);
         }
 
+        /* crosshairs at corners */
+        .phc-prev::before, .phc-prev::after {
+            content: "";
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-color: rgba(214, 242, 62, 0.25);
+            border-style: solid;
+            pointer-events: none;
+            z-index: 4;
+            transition: border-color 0.3s;
+        }
+        .phc-prev::before {
+            top: 12px;
+            left: 12px;
+            border-width: 1px 0 0 1px;
+        }
+        .phc-prev::after {
+            top: 12px;
+            right: 12px;
+            border-width: 1px 1px 0 0;
+        }
+        .phc:hover .phc-prev::before, .phc:hover .phc-prev::after {
+            border-color: rgba(214, 242, 62, 0.6);
+        }
+
         .phc-prev canvas {
             width: 100%;
             height: 100%;
             display: block;
+        }
+
+        /* Live status badge */
+        .phc-status-badge {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            z-index: 6;
+            background: rgba(13, 13, 11, 0.8);
+            border: 1px solid rgba(214, 242, 62, 0.22);
+            padding: 4px 10px;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--fm);
+            font-size: 7.5px;
+            letter-spacing: 0.1em;
+            color: var(--acc);
+            pointer-events: none;
+            transition: border-color 0.3s;
+        }
+        .phc:hover .phc-status-badge {
+            border-color: var(--acc);
+        }
+        .phc-status-dot {
+            width: 5px;
+            height: 5px;
+            background: var(--acc);
+            border-radius: 50%;
+            box-shadow: 0 0 6px var(--acc);
+            animation: statusPulse 1.8s infinite;
+        }
+        @keyframes statusPulse {
+            0% { opacity: 0.35; transform: scale(0.9); }
+            50% { opacity: 1; transform: scale(1.1); }
+            100% { opacity: 0.35; transform: scale(0.9); }
         }
 
         /* title reveals on hover */
@@ -989,7 +1072,8 @@
             display: flex;
             align-items: flex-end;
             padding: 20px;
-            background: linear-gradient(to top, rgba(13, 13, 11, .88) 0%, rgba(13, 13, 11, .08) 55%, transparent 100%);
+            background: linear-gradient(to top, rgba(13, 13, 11, .9) 0%, rgba(13, 13, 11, .15) 55%, transparent 100%);
+            pointer-events: none;
         }
 
         .phc-big {
@@ -1014,8 +1098,10 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 16px 18px 12px;
+            padding: 18px 20px 14px;
             border-bottom: 1px solid var(--bdr);
+            z-index: 2;
+            position: relative;
         }
 
         .phc-name {
@@ -1033,7 +1119,7 @@
             color: var(--dim);
             text-decoration: none;
             text-transform: uppercase;
-            padding: 5px 10px;
+            padding: 5px 12px;
             border: 1px solid var(--bdr);
             border-radius: 40px;
             transition: all .25s;
@@ -1047,18 +1133,22 @@
         }
 
         .phc-desc {
-            padding: 12px 18px;
+            padding: 14px 20px;
             font-family: var(--fb);
             font-size: 12px;
             color: var(--dim);
             line-height: 1.75;
+            z-index: 2;
+            position: relative;
         }
 
         .phc-tags {
             display: flex;
             flex-wrap: wrap;
             gap: 4px;
-            padding: 0 18px 12px;
+            padding: 0 20px 16px;
+            z-index: 2;
+            position: relative;
         }
 
         .phc-tags span {
@@ -1074,23 +1164,36 @@
         }
 
         .phc:hover .phc-tags span {
-            border-color: rgba(214, 242, 62, .18);
-            color: rgba(214, 242, 62, .5);
+            border-color: rgba(214, 242, 62, .25);
+            color: rgba(214, 242, 62, .75);
         }
 
+        /* stats grid matrix styling */
         .phc-stats {
             display: flex;
             border-top: 1px solid var(--bdr);
+            z-index: 2;
+            position: relative;
         }
 
         .phc-s {
             flex: 1;
-            padding: 12px 14px;
+            padding: 14px 16px;
             border-right: 1px solid var(--bdr);
+            background: rgba(236, 232, 220, 0.015);
+            transition: background 0.3s, border-color 0.3s;
         }
 
         .phc-s:last-child {
             border-right: none;
+        }
+
+        .phc:hover .phc-s {
+            background: rgba(214, 242, 62, 0.008);
+        }
+
+        .phc-s:hover {
+            background: rgba(214, 242, 62, 0.035) !important;
         }
 
         .phc-sv {
@@ -1098,6 +1201,10 @@
             font-size: 24px;
             color: var(--acc);
             line-height: 1;
+            transition: text-shadow 0.3s;
+        }
+        .phc:hover .phc-sv {
+            text-shadow: 0 0 10px rgba(214, 242, 62, 0.15);
         }
 
         .phc-sk {
@@ -1106,6 +1213,24 @@
             color: var(--dim);
             letter-spacing: .13em;
             text-transform: uppercase;
+        }
+
+        /* horizontal progress bar styling */
+        .proj-progress-container {
+            width: 240px;
+            height: 2px;
+            background: rgba(236, 232, 220, 0.08);
+            margin: 48px auto 0;
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+        }
+        .proj-progress-bar {
+            width: 0%;
+            height: 100%;
+            background: var(--acc);
+            box-shadow: 0 0 12px var(--acc);
+            transition: width 0.12s ease-out;
         }
 
         /* ── CP ── */
@@ -1808,7 +1933,8 @@
                 </div>
                 <div class="ab-cc">
                     <div class="ab-sk">PYTHON <span>▫</span> C++ <span>▫</span> JAVA <span>▫</span> C <span>▫</span>
-                        FLASK <span>▫</span> STREAMLIT <span>▫</span> SCIKIT-LEARN <span>▫</span> NUMPY <span>▫</span>
+                        FLASK <span>▫</span> STREAMLIT <span>▫</span> PYTORCH <span>▫</span> HUGGING FACE <span>▫</span>
+                        DOCKER <span>▫</span> FASTAPI <span>▫</span> SCIKIT-LEARN <span>▫</span> NUMPY <span>▫</span>
                         PANDAS <span>▫</span> SHAP <span>▫</span> HTML5 <span>▫</span> CSS3 <span>▫</span> JAVASCRIPT
                         <span>▫</span> GIT <span>▫</span> LINUX <span>▫</span> JUPYTER <span>▫</span> MATPLOTLIB
                         <span>▫</span> ANDROGUARD
@@ -1823,6 +1949,9 @@
                             <div class="skt">Pandas</div>
                             <div class="skt">SHAP</div>
                             <div class="skt">Streamlit</div>
+                            <div class="skt">PyTorch</div>
+                            <div class="skt">Hugging Face</div>
+                            <div class="skt">FastAPI</div>
                             <div class="skt">Python</div>
                             <div class="skt">C++</div>
                             <div class="skt">Flask</div>
@@ -1831,6 +1960,9 @@
                             <div class="skt">Pandas</div>
                             <div class="skt">SHAP</div>
                             <div class="skt">Streamlit</div>
+                            <div class="skt">PyTorch</div>
+                            <div class="skt">Hugging Face</div>
+                            <div class="skt">FastAPI</div>
                         </div>
                         <div class="skw r">
                             <div class="skt">HTML5</div>
@@ -1842,6 +1974,7 @@
                             <div class="skt">Jupyter</div>
                             <div class="skt">Matplotlib</div>
                             <div class="skt">Androguard</div>
+                            <div class="skt">Docker</div>
                             <div class="skt">HTML5</div>
                             <div class="skt">CSS3</div>
                             <div class="skt">JavaScript</div>
@@ -1849,6 +1982,9 @@
                             <div class="skt">Linux</div>
                             <div class="skt">VS Code</div>
                             <div class="skt">Jupyter</div>
+                            <div class="skt">Matplotlib</div>
+                            <div class="skt">Androguard</div>
+                            <div class="skt">Docker</div>
                         </div>
                     </div>
                 </div>
@@ -1894,7 +2030,7 @@
             </div>
             <div class="ab-mc">
                 <div class="ab-mk">CGPA</div>
-                <div class="ab-mv">7.07</div>
+                <div class="ab-mv">7.18</div>
             </div>
             <div class="ab-mc">
                 <div class="ab-mk">Based in</div>
@@ -1924,7 +2060,7 @@
                     <div class="pfk">DSA</div>
                 </div>
                 <div class="pf">
-                    <div class="pfv">3</div>
+                    <div class="pfv">6</div>
                     <div class="pfk">Projects</div>
                 </div>
                 <div class="pf">
@@ -1952,6 +2088,10 @@
                 <div class="phc" data-href="https://github.com/aadity-dev">
                     <div class="phc-num">1</div>
                     <div class="phc-prev"><canvas id="c1"></canvas>
+                        <div class="phc-status-badge">
+                            <span class="phc-status-dot"></span>
+                            <span class="phc-status-text">LIVE FEED</span>
+                        </div>
                         <div class="phc-overlay">
                             <div class="phc-big">ANDROID<br>MALWARE<br>DETECTION</div>
                         </div>
@@ -1984,6 +2124,10 @@
                 <div class="phc" data-href="https://github.com/aadity-dev">
                     <div class="phc-num">2</div>
                     <div class="phc-prev"><canvas id="c2"></canvas>
+                        <div class="phc-status-badge">
+                            <span class="phc-status-dot"></span>
+                            <span class="phc-status-text">LIVE FEED</span>
+                        </div>
                         <div class="phc-overlay">
                             <div class="phc-big">IPO<br>ALLOTMENT<br>PREDICTOR</div>
                         </div>
@@ -2012,6 +2156,10 @@
                 <div class="phc" data-href="https://github.com/aadity-dev">
                     <div class="phc-num">3</div>
                     <div class="phc-prev"><canvas id="c3"></canvas>
+                        <div class="phc-status-badge">
+                            <span class="phc-status-dot"></span>
+                            <span class="phc-status-text">LIVE FEED</span>
+                        </div>
                         <div class="phc-overlay">
                             <div class="phc-big">TIC-TAC-TOE<br>STRATEGY<br>OPTIMIZER</div>
                         </div>
@@ -2036,7 +2184,115 @@
                     </div>
                 </div>
 
+                <div class="phc" data-href="https://github.com/aadity-dev/unsupervised_electricityDemand_project">
+                    <div class="phc-num">4</div>
+                    <div class="phc-prev"><canvas id="c4"></canvas>
+                        <div class="phc-status-badge">
+                            <span class="phc-status-dot"></span>
+                            <span class="phc-status-text">LIVE FEED</span>
+                        </div>
+                        <div class="phc-overlay">
+                            <div class="phc-big">SMART GRID<br>ENERGY<br>ANALYSIS</div>
+                        </div>
+                    </div>
+                    <div class="phc-row">
+                        <div class="phc-name">Smart Grid Energy Analysis</div><a class="phc-lnk"
+                            href="https://github.com/aadity-dev/unsupervised_electricityDemand_project" target="_blank">GitHub ↗</a>
+                    </div>
+                    <div class="phc-desc">Unsupervised ML pipeline for smart grid electricity consumption pattern discovery and anomaly detection. Uses K-Means, DBSCAN, and PCA.</div>
+                    <div class="phc-tags">
+                        <span>Python</span><span>Scikit-learn</span><span>PCA</span><span>K-Means</span><span>DBSCAN</span><span>FastAPI</span>
+                    </div>
+                    <div class="phc-stats">
+                        <div class="phc-s">
+                            <div class="phc-sv">15K+</div>
+                            <div class="phc-sk">Records</div>
+                        </div>
+                        <div class="phc-s">
+                            <div class="phc-sv">100</div>
+                            <div class="phc-sk">Households</div>
+                        </div>
+                        <div class="phc-s">
+                            <div class="phc-sv">5</div>
+                            <div class="phc-sk">Zones</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="phc" data-href="https://github.com/aadity-dev/cinematic-sentiment-bert">
+                    <div class="phc-num">5</div>
+                    <div class="phc-prev"><canvas id="c5"></canvas>
+                        <div class="phc-status-badge">
+                            <span class="phc-status-dot"></span>
+                            <span class="phc-status-text">LIVE FEED</span>
+                        </div>
+                        <div class="phc-overlay">
+                            <div class="phc-big">BERT<br>SENTIMENT<br>ANALYZER</div>
+                        </div>
+                    </div>
+                    <div class="phc-row">
+                        <div class="phc-name">BERT Sentiment Analyzer</div><a class="phc-lnk"
+                            href="https://github.com/aadity-dev/cinematic-sentiment-bert" target="_blank">GitHub ↗</a>
+                    </div>
+                    <div class="phc-desc">Deep learning-powered sentiment analyzer fine-tuned on BERT with 50K IMDB reviews. Real-time batch inference and Streamlit UI.</div>
+                    <div class="phc-tags">
+                        <span>Python</span><span>PyTorch</span><span>Hugging Face</span><span>BERT</span><span>Streamlit</span>
+                    </div>
+                    <div class="phc-stats">
+                        <div class="phc-s">
+                            <div class="phc-sv">92%</div>
+                            <div class="phc-sk">Accuracy</div>
+                        </div>
+                        <div class="phc-s">
+                            <div class="phc-sv">50K</div>
+                            <div class="phc-sk">Dataset</div>
+                        </div>
+                        <div class="phc-s">
+                            <div class="phc-sv">110M</div>
+                            <div class="phc-sk">Params</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="phc" data-href="https://github.com/aadity-dev/neural-digit-engine">
+                    <div class="phc-num">6</div>
+                    <div class="phc-prev"><canvas id="c6"></canvas>
+                        <div class="phc-status-badge">
+                            <span class="phc-status-dot"></span>
+                            <span class="phc-status-text">LIVE FEED</span>
+                        </div>
+                        <div class="phc-overlay">
+                            <div class="phc-big">NEURAL DIGIT<br>ENGINE</div>
+                        </div>
+                    </div>
+                    <div class="phc-row">
+                        <div class="phc-name">Neural Digit Engine</div><a class="phc-lnk"
+                            href="https://github.com/aadity-dev/neural-digit-engine" target="_blank">GitHub ↗</a>
+                    </div>
+                    <div class="phc-desc">Docker-containerized digit recognition pipeline (backend + frontend + ML engine) with a modular architecture trained on MNIST.</div>
+                    <div class="phc-tags">
+                        <span>Python</span><span>PyTorch</span><span>Docker</span><span>HTML/CSS/JS</span><span>Flask</span>
+                    </div>
+                    <div class="phc-stats">
+                        <div class="phc-s">
+                            <div class="phc-sv">~99%</div>
+                            <div class="phc-sk">Accuracy</div>
+                        </div>
+                        <div class="phc-s">
+                            <div class="phc-sv">CNN</div>
+                            <div class="phc-sk">Model</div>
+                        </div>
+                        <div class="phc-s">
+                            <div class="phc-sv">Docker</div>
+                            <div class="phc-sk">Container</div>
+                        </div>
+                    </div>
+                </div>
+
             </div>
+        </div>
+        <div class="proj-progress-container rv">
+            <div class="proj-progress-bar" id="projProgressBar"></div>
         </div>
     </section>
 
@@ -2110,6 +2366,36 @@
             <div class="osr">
                 <div>Mar–Jun 2024</div>
                 <div class="osbg">AI Research</div>
+            </div>
+        </div>
+        <div class="osi rv d1">
+            <div>
+                <div class="osn">Smart Grid Energy Analysis</div>
+                <div class="oss">Unsupervised ML pipeline · Anomaly detection · FastAPI</div>
+            </div>
+            <div class="osr">
+                <div>Jan–Mar 2026</div>
+                <div class="osbg">Python · ML</div>
+            </div>
+        </div>
+        <div class="osi rv d2">
+            <div>
+                <div class="osn">BERT Sentiment Analyzer</div>
+                <div class="oss">Deep learning NLP classifier · IMDB Reviews · Streamlit</div>
+            </div>
+            <div class="osr">
+                <div>May 2026</div>
+                <div class="osbg">PyTorch · DL</div>
+            </div>
+        </div>
+        <div class="osi rv d3">
+            <div>
+                <div class="osn">Neural Digit Engine</div>
+                <div class="oss">MNIST digit recognition system · Dockerized pipeline</div>
+            </div>
+            <div class="osr">
+                <div>Jun–Jul 2026</div>
+                <div class="osbg">Docker · ML</div>
             </div>
         </div>
     </section>
@@ -2258,7 +2544,7 @@
         var io = new IntersectionObserver(function (entries) { entries.forEach(function (e) { if (e.isIntersecting) e.target.classList.add('on'); }); }, { threshold: .1 });
         document.querySelectorAll('.rv,.rx').forEach(function (el) { io.observe(el); });
 
-        /* ═══ PROJ DRAG SCROLL ═══ */
+        /* ═══ PROJ DRAG SCROLL & INTERACTION ═══ */
         (function () {
             var w = document.getElementById('projScroll'); if (!w) return;
             var down = false, sx = 0, sl = 0, dragged = false;
@@ -2267,9 +2553,31 @@
             w.addEventListener('mousemove', function (e) { if (!down) return; e.preventDefault(); dragged = true; w.scrollLeft = sl - (e.pageX - w.offsetLeft - sx) * 1.2; });
             w.addEventListener('touchstart', function (e) { sx = e.touches[0].pageX; sl = w.scrollLeft; dragged = false; }, { passive: true });
             w.addEventListener('touchmove', function (e) { dragged = true; w.scrollLeft = sl - (e.touches[0].pageX - sx) * 1.2; }, { passive: true });
+            
             document.querySelectorAll('.phc').forEach(function (c) {
                 c.addEventListener('click', function () { if (!dragged) window.open(c.dataset.href, '_blank'); });
+                // Mouse Spotlight effect variables
+                c.addEventListener('mousemove', function (e) {
+                    var r = c.getBoundingClientRect();
+                    var x = e.clientX - r.left;
+                    var y = e.clientY - r.top;
+                    c.style.setProperty('--mouse-x', x + 'px');
+                    c.style.setProperty('--mouse-y', y + 'px');
+                }, { passive: true });
             });
+            
+            // Scroll Progress Bar Update
+            function updateScrollProgress() {
+                var maxScroll = w.scrollWidth - w.clientWidth;
+                var percent = maxScroll > 0 ? (w.scrollLeft / maxScroll) * 100 : 0;
+                var bar = document.getElementById('projProgressBar');
+                if (bar) bar.style.width = percent + '%';
+            }
+            w.addEventListener('scroll', updateScrollProgress, { passive: true });
+            // Update on mouse drag and touch move too in case native scroll events throttle
+            w.addEventListener('mousemove', function() { if (down) updateScrollProgress(); }, { passive: true });
+            w.addEventListener('touchmove', updateScrollProgress, { passive: true });
+            updateScrollProgress();
         })();
 
         /* ═══ HERO REEL CANVAS ═══ */
@@ -2309,6 +2617,363 @@
 
         /* ═══ CANVAS 3: GA ═══ */
         (function () { var c = document.getElementById('c3'); if (!c) return; var ctx = c.getContext('2d'); function r() { c.width = c.offsetWidth; c.height = c.offsetHeight; } r(); window.addEventListener('resize', r, { passive: true }); function W() { return c.width; } function H() { return c.height; } var boards = [[0, 1, -1, 0, 1, 0, -1, 0, 1], [1, 0, -1, 0, 1, -1, 1, -1, 0], [1, -1, 0, 1, 0, -1, 1, 0, 0]]; var gen = 0, gt = 0, fit = .4, fh = []; function drawBoard(b, bx, by, sz) { var cell = sz / 3; ctx.strokeStyle = 'rgba(214,242,62,.4)'; ctx.lineWidth = 1.5; for (var i = 1; i < 3; i++) { ctx.beginPath(); ctx.moveTo(bx + i * cell, by); ctx.lineTo(bx + i * cell, by + sz); ctx.stroke(); ctx.beginPath(); ctx.moveTo(bx, by + i * cell); ctx.lineTo(bx + sz, by + i * cell); ctx.stroke(); } b.forEach(function (v, idx) { var col = idx % 3, row = Math.floor(idx / 3), px = bx + col * cell + cell / 2, py = by + row * cell + cell / 2; if (v === 1) { var d = cell * .27; ctx.strokeStyle = '#d6f23e'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(px - d, py - d); ctx.lineTo(px + d, py + d); ctx.stroke(); ctx.beginPath(); ctx.moveTo(px + d, py - d); ctx.lineTo(px - d, py + d); ctx.stroke(); } else if (v === -1) { ctx.beginPath(); ctx.arc(px, py, cell * .27, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(214,242,62,.4)'; ctx.lineWidth = 2; ctx.stroke(); } }); } function draw() { ctx.clearRect(0, 0, W(), H()); ctx.fillStyle = '#080807'; ctx.fillRect(0, 0, W(), H()); ctx.strokeStyle = 'rgba(214,242,62,.025)'; ctx.lineWidth = 1; for (var x = 0; x < W(); x += 20) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H()); ctx.stroke(); } for (var y = 0; y < H(); y += 20) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W(), y); ctx.stroke(); } gt++; if (gt > 80) { gt = 0; gen = (gen + 1) % boards.length; fit = Math.min(fit + .07 + Math.random() * .04, .98); } var bs = Math.min(W() * .4, H() * .72), bx = W() * .05, by = (H() - bs) / 2; drawBoard(boards[gen], bx, by, bs); ctx.fillStyle = 'rgba(214,242,62,.42)'; ctx.font = '400 10px "DM Mono",monospace'; ctx.textAlign = 'left'; ctx.fillText('GEN ' + (gen + 1), bx, by - 7); fh.push(fit); if (fh.length > 55) fh.shift(); var fx = W() * .54, fw = W() * .4, fh2 = H() - 30; if (fh.length > 1) { ctx.beginPath(); fh.forEach(function (f, i) { var x = fx + (i / 54) * fw, y = 15 + fh2 * (1 - f); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }); ctx.strokeStyle = 'rgba(214,242,62,.8)'; ctx.lineWidth = 2; ctx.stroke(); ctx.beginPath(); fh.forEach(function (f, i) { var x = fx + (i / 54) * fw, y = 15 + fh2 * (1 - f); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }); ctx.lineTo(fx + fw, 15 + fh2); ctx.lineTo(fx, 15 + fh2); ctx.closePath(); var g = ctx.createLinearGradient(0, 15, 0, 15 + fh2); g.addColorStop(0, 'rgba(214,242,62,.13)'); g.addColorStop(1, 'rgba(214,242,62,0)'); ctx.fillStyle = g; ctx.fill(); } ctx.strokeStyle = 'rgba(214,242,62,.16)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(fx, 15); ctx.lineTo(fx, 15 + fh2); ctx.lineTo(fx + fw, 15 + fh2); ctx.stroke(); ctx.fillStyle = 'rgba(214,242,62,.38)'; ctx.font = '400 9px "DM Mono",monospace'; ctx.textAlign = 'left'; ctx.fillText('FITNESS', fx, 12); ctx.textAlign = 'right'; ctx.fillText(Math.round(fit * 100) + '%', fx + fw, 27); ctx.fillStyle = 'rgba(214,242,62,.1)'; ctx.fillRect(fx, 15 + fh2 - 20, fw, 14); ctx.fillStyle = 'rgba(214,242,62,.62)'; ctx.textAlign = 'center'; ctx.fillText('WIN RATE 92%', fx + fw / 2, 15 + fh2 - 9); requestAnimationFrame(draw); } draw(); })();
+
+        /* ═══ CANVAS 4: Smart Grid ═══ */
+        (function () {
+            var c = document.getElementById('c4'); if (!c) return; var ctx = c.getContext('2d');
+            function r() { c.width = c.offsetWidth; c.height = c.offsetHeight; } r();
+            window.addEventListener('resize', r, { passive: true });
+            function W() { return c.width; } function H() { return c.height; }
+            var t = 0;
+            function draw() {
+                ctx.clearRect(0, 0, W(), H());
+                ctx.fillStyle = '#080807';
+                ctx.fillRect(0, 0, W(), H());
+                
+                // Draw background grid
+                ctx.strokeStyle = 'rgba(214,242,62,.02)';
+                ctx.lineWidth = 1;
+                for (var x = 0; x < W(); x += 20) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H()); ctx.stroke(); }
+                for (var y = 0; y < H(); y += 20) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W(), y); ctx.stroke(); }
+                
+                // 1. ZONAL LOAD BARS (Left Side)
+                var numZones = 5;
+                var barW = 12;
+                var gap = 8;
+                var startX = 25;
+                var startY = H() - 35;
+                ctx.fillStyle = 'rgba(214,242,62,.1)';
+                for (var i = 0; i < numZones; i++) {
+                    var maxH = H() - 70;
+                    ctx.fillRect(startX + i * (barW + gap), 30, barW, maxH);
+                }
+                for (var i = 0; i < numZones; i++) {
+                    var val = (Math.sin(t * 0.03 + i) * 0.3 + 0.6) * (H() - 80);
+                    var g = ctx.createLinearGradient(0, startY - val, 0, startY);
+                    g.addColorStop(0, '#d6f23e');
+                    g.addColorStop(1, 'rgba(214,242,62,.2)');
+                    ctx.fillStyle = g;
+                    ctx.fillRect(startX + i * (barW + gap), startY - val, barW, val);
+                }
+                ctx.fillStyle = 'rgba(214,242,62,.4)';
+                ctx.font = '400 8px "DM Mono",monospace';
+                ctx.textAlign = 'center';
+                for (var i = 0; i < numZones; i++) {
+                    ctx.fillText('Z' + (i+1), startX + i * (barW + gap) + barW/2, startY + 12);
+                }
+                
+                // 2. OVERLAPPING SINE WAVES (Right Side)
+                var wx = W() * 0.5;
+                var ww = W() * 0.45;
+                var cy = H() * 0.52;
+                
+                // Draw 3 waves
+                var waves = [
+                    { amp: 18, freq: 0.025, phase: 0, color: 'rgba(214,242,62,.55)', fill: 'rgba(214,242,62,.03)' },
+                    { amp: 12, freq: 0.045, phase: 1.5, color: 'rgba(214,242,62,.3)', fill: 'rgba(214,242,62,.015)' },
+                    { amp: 8, freq: 0.07, phase: 3.1, color: 'rgba(214,242,62,.15)', fill: 'rgba(214,242,62,.008)' }
+                ];
+                
+                waves.forEach(function(wave) {
+                    ctx.beginPath();
+                    for (var x = 0; x <= ww; x += 3) {
+                        var y = cy + Math.sin(x * wave.freq + t * 0.04 + wave.phase) * wave.amp;
+                        x === 0 ? ctx.moveTo(wx + x, y) : ctx.lineTo(wx + x, y);
+                    }
+                    ctx.strokeStyle = wave.color;
+                    ctx.lineWidth = 1.2;
+                    ctx.stroke();
+                    
+                    // Fill under curve
+                    ctx.lineTo(wx + ww, H() - 35);
+                    ctx.lineTo(wx, H() - 35);
+                    ctx.closePath();
+                    ctx.fillStyle = wave.fill;
+                    ctx.fill();
+                });
+                
+                // Draw baseline for wave spectrum
+                ctx.strokeStyle = 'rgba(214,242,62,.16)';
+                ctx.beginPath();
+                ctx.moveTo(wx, H() - 35);
+                ctx.lineTo(wx + ww, H() - 35);
+                ctx.stroke();
+                
+                // HUD Labels
+                ctx.fillStyle = 'rgba(214,242,62,.42)';
+                ctx.font = '400 9px "DM Mono",monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText('ZONAL DEMAND', 25, 20);
+                ctx.fillText('PATTERN SPECTRUM (3D PCA)', wx, 20);
+                
+                var hValue = (99.1 + Math.sin(t * 0.02) * 0.5).toFixed(1);
+                ctx.textAlign = 'right';
+                ctx.fillText('GRID HEALTH: ' + hValue + '%', W() - 15, H() - 15);
+                ctx.textAlign = 'left';
+                ctx.fillText('ANOMALY IDX: 0.04', 25, H() - 15);
+                
+                t++; requestAnimationFrame(draw);
+            } draw();
+        })();
+
+        /* ═══ CANVAS 5: BERT Sentiment ═══ */
+        (function () {
+            var c = document.getElementById('c5'); if (!c) return; var ctx = c.getContext('2d');
+            function r() { c.width = c.offsetWidth; c.height = c.offsetHeight; } r();
+            window.addEventListener('resize', r, { passive: true });
+            function W() { return c.width; } function H() { return c.height; }
+            
+            var tokens = ['[CLS]', 'THE', 'FILM', 'WAS', 'GREAT', '[SEP]', '92%', 'POS'];
+            var numNodes = tokens.length;
+            var t = 0;
+            
+            function draw() {
+                ctx.clearRect(0, 0, W(), H());
+                ctx.fillStyle = '#080807';
+                ctx.fillRect(0, 0, W(), H());
+                
+                // Draw background grid
+                ctx.strokeStyle = 'rgba(214,242,62,.02)';
+                ctx.lineWidth = 1;
+                for (var x = 0; x < W(); x += 20) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H()); ctx.stroke(); }
+                for (var y = 0; y < H(); y += 20) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W(), y); ctx.stroke(); }
+                
+                // Attention network dimensions
+                var cx = W() * 0.32;
+                var cy = H() * 0.52;
+                var radius = Math.min(W(), H()) * 0.28;
+                
+                // Node coordinates
+                var nodes = [];
+                for (var i = 0; i < numNodes; i++) {
+                    var angle = (i / numNodes) * Math.PI * 2 - Math.PI / 2;
+                    nodes.push({
+                        x: cx + Math.cos(angle) * radius,
+                        y: cy + Math.sin(angle) * radius,
+                        lbl: tokens[i]
+                    });
+                }
+                
+                // Draw attention links (all-to-all)
+                for (var i = 0; i < numNodes; i++) {
+                    for (var j = i + 1; j < numNodes; j++) {
+                        // Dynamic attention weight simulation
+                        var weight = 0.05 + 0.32 * Math.sin(t * 0.02 + i * 1.5 + j * 0.8) * Math.cos(t * 0.015 - j * 2.2);
+                        if (weight < 0) weight = 0;
+                        
+                        ctx.strokeStyle = 'rgba(214,242,62,' + weight + ')';
+                        ctx.lineWidth = 0.5 + weight * 2.5;
+                        ctx.beginPath();
+                        ctx.moveTo(nodes[i].x, nodes[i].y);
+                        ctx.lineTo(nodes[j].x, nodes[j].y);
+                        ctx.stroke();
+                    }
+                }
+                
+                // Draw nodes & labels
+                nodes.forEach(function(node, i) {
+                    var act = 0.4 + 0.6 * Math.sin(t * 0.04 + i);
+                    ctx.fillStyle = 'rgba(214,242,62,' + (0.25 + act * 0.6) + ')';
+                    ctx.beginPath(); ctx.arc(node.x, node.y, 4, 0, Math.PI * 2); ctx.fill();
+                    
+                    ctx.fillStyle = 'rgba(214,242,62,.62)';
+                    ctx.font = '600 8px "DM Mono",monospace';
+                    ctx.textAlign = 'center';
+                    
+                    // position text slightly offset outward
+                    var angle = (i / numNodes) * Math.PI * 2 - Math.PI / 2;
+                    var tx = node.x + Math.cos(angle) * 11;
+                    var ty = node.y + Math.sin(angle) * 11 + 3;
+                    ctx.fillText(node.lbl, tx, ty);
+                });
+                
+                // Sentiment classification dial (Right Side)
+                var rx = W() * 0.74;
+                var ry = H() * 0.52;
+                var dialR = Math.min(W(), H()) * 0.22;
+                
+                // Draw arc gauge
+                ctx.strokeStyle = 'rgba(214,242,62,.15)';
+                ctx.lineWidth = 5;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.arc(rx, ry, dialR, Math.PI * 0.8, Math.PI * 2.2);
+                ctx.stroke();
+                
+                // Animate dial sweep towards Positive (since review is positive)
+                var sweepVal = 0.8 + 0.12 * Math.sin(t * 0.02); // sits around 92% POS
+                ctx.strokeStyle = '#d6f23e';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.arc(rx, ry, dialR, Math.PI * 0.8, Math.PI * (0.8 + 1.4 * sweepVal));
+                ctx.stroke();
+                
+                // Center text in dial
+                ctx.fillStyle = '#d6f23e';
+                ctx.font = '400 16px "Bebas Neue",sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('POS', rx, ry + 5);
+                
+                // HUD Labels
+                ctx.fillStyle = 'rgba(214,242,62,.42)';
+                ctx.font = '400 9px "DM Mono",monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText('TRANSFORMER ATTENTION MAP', 15, 20);
+                ctx.textAlign = 'center';
+                ctx.fillText('POLARITY DIAL', rx, ry - dialR - 10);
+                
+                t++; requestAnimationFrame(draw);
+            } draw();
+        })();
+
+        /* ═══ CANVAS 6: Digit Engine ═══ */
+        (function () {
+            var c = document.getElementById('c6'); if (!c) return; var ctx = c.getContext('2d');
+            function r() { c.width = c.offsetWidth; c.height = c.offsetHeight; } r();
+            window.addEventListener('resize', r, { passive: true });
+            function W() { return c.width; } function H() { return c.height; }
+            
+            var t = 0;
+            var scanIdx = 0;
+            
+            // Isometric projection helper
+            function isoProj(gx, gy, gz) {
+                var size = 10; // spacing
+                var cx = W() * 0.5;
+                var cy = H() * 0.62;
+                // Rotate and project
+                var rx = (gx - gy) * size * 1.5;
+                var ry = (gx + gy) * size * 0.7 - gz;
+                return { x: cx + rx, y: cy + ry };
+            }
+            
+            function drawGridPlane(z, size, color) {
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 0.8;
+                for (var i = 0; i <= size; i++) {
+                    var p1 = isoProj(0, i, z);
+                    var p2 = isoProj(size, i, z);
+                    ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+                    
+                    var p3 = isoProj(i, 0, z);
+                    var p4 = isoProj(i, size, z);
+                    ctx.beginPath(); ctx.moveTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y); ctx.stroke();
+                }
+            }
+            
+            function draw() {
+                ctx.clearRect(0, 0, W(), H());
+                ctx.fillStyle = '#080807';
+                ctx.fillRect(0, 0, W(), H());
+                
+                // Draw background grid
+                ctx.strokeStyle = 'rgba(214,242,62,.02)';
+                ctx.lineWidth = 1;
+                for (var x = 0; x < W(); x += 18) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H()); ctx.stroke(); }
+                for (var y = 0; y < H(); y += 18) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W(), y); ctx.stroke(); }
+                
+                // Layer Heights (z-coordinates)
+                var zInput = 0;
+                var zConv = 48;
+                var zOutput = 96;
+                
+                // 1. Draw Input Plane (z = 0)
+                drawGridPlane(zInput, 6, 'rgba(214,242,62,.08)');
+                
+                // 2. Draw Conv Feature Map Plane (z = 48)
+                drawGridPlane(zConv, 4, 'rgba(214,242,62,.06)');
+                
+                // 3. Scan stride positions (convolution stride mapping)
+                // 6x6 input scanned by 3x3 kernel -> 4x4 output
+                var sx = scanIdx % 4;
+                var sy = Math.floor(scanIdx / 4);
+                
+                // Draw scanning kernel on input plane (3x3 grid highlight)
+                ctx.fillStyle = 'rgba(214,242,62,.15)';
+                ctx.beginPath();
+                var k0 = isoProj(sx, sy, zInput);
+                var k1 = isoProj(sx + 3, sy, zInput);
+                var k2 = isoProj(sx + 3, sy + 3, zInput);
+                var k3 = isoProj(sx, sy + 3, zInput);
+                ctx.moveTo(k0.x, k0.y);
+                ctx.lineTo(k1.x, k1.y);
+                ctx.lineTo(k2.x, k2.y);
+                ctx.lineTo(k3.x, k3.y);
+                ctx.closePath();
+                ctx.fill();
+                
+                ctx.strokeStyle = '#d6f23e';
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+                
+                // Highlight mapped pixel on Conv Feature Map (1x1 node highlight at sx, sy, zConv)
+                ctx.fillStyle = '#d6f23e';
+                ctx.beginPath();
+                var c0 = isoProj(sx, sy, zConv);
+                var c1 = isoProj(sx + 1, sy, zConv);
+                var c2 = isoProj(sx + 1, sy + 1, zConv);
+                var c3 = isoProj(sx, sy + 1, zConv);
+                ctx.moveTo(c0.x, c0.y);
+                ctx.lineTo(c1.x, c1.y);
+                ctx.lineTo(c2.x, c2.y);
+                ctx.lineTo(c3.x, c3.y);
+                ctx.closePath();
+                ctx.fill();
+                
+                // Draw projection rays (from input kernel corners to conv output pixel)
+                ctx.strokeStyle = 'rgba(214,242,62,.28)';
+                ctx.lineWidth = 0.8;
+                ctx.setLineDash([2, 4]);
+                
+                var outPixelCenter = isoProj(sx + 0.5, sy + 0.5, zConv);
+                [k0, k1, k2, k3].forEach(function(corner) {
+                    ctx.beginPath();
+                    ctx.moveTo(corner.x, corner.y);
+                    ctx.lineTo(outPixelCenter.x, outPixelCenter.y);
+                    ctx.stroke();
+                });
+                ctx.setLineDash([]);
+                
+                // 4. Draw output classification node (z = 96)
+                var outNode = isoProj(2, 2, zOutput);
+                ctx.fillStyle = 'rgba(214,242,62,.15)';
+                ctx.beginPath(); ctx.arc(outNode.x, outNode.y, 16, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = 'rgba(214,242,62,.4)';
+                ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.arc(outNode.x, outNode.y, 22, 0, Math.PI * 2); ctx.stroke();
+                
+                // Projection ray from conv map to output node
+                ctx.strokeStyle = 'rgba(214,242,62,.12)';
+                ctx.beginPath();
+                ctx.moveTo(outPixelCenter.x, outPixelCenter.y);
+                ctx.lineTo(outNode.x, outNode.y);
+                ctx.stroke();
+                
+                // Text overlay in output node
+                ctx.fillStyle = '#d6f23e';
+                ctx.font = '600 12px "DM Mono",monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('9', outNode.x, outNode.y + 4);
+                
+                // Scan timing loop
+                if (t % 24 === 0) {
+                    scanIdx = (scanIdx + 1) % 16;
+                }
+                
+                // HUD Labels
+                ctx.fillStyle = 'rgba(214,242,62,.42)';
+                ctx.font = '400 9px "DM Mono",monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText('CONVOLUTION PIPELINE (MNIST)', 15, 20);
+                
+                ctx.font = '400 7.5px "DM Mono",monospace';
+                ctx.fillText('INPUT LAYER (z:0)', k0.x + 25, k0.y);
+                ctx.fillText('CONV LAYER (z:48)', c0.x + 25, c0.y);
+                ctx.fillText('DENSE (z:96)', outNode.x + 26, outNode.y + 3);
+                
+                t++; requestAnimationFrame(draw);
+            } draw();
+        })();
 
         /* ═══ GOOGLY EYES — smooth lerp, no shake ═══ */
         (function () {
